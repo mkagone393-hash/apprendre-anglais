@@ -78,7 +78,7 @@ async function show(w){
   d={fr:tr&&tr.responseStatus==200?tr.responseData.translatedText:'',syn:pick('synonyms'),ant:pick('antonyms'),def:m[0]?m[0].definitions[0].definition:''};
  }
  p.innerHTML=`<b>${esc(w)}</b> : ${esc(d.fr||'traduction indisponible')}<br>Synonymes : ${esc(d.syn.join(', ')||'aucun trouvé')}<br>Antonymes : ${esc(d.ant.join(', ')||'aucun trouvé')}<br><small>${esc(d.def)}</small><br>`;
- btn(p,'Écouter',()=>say(w));
+ btn(p,'Écouter',()=>say(w));const out=document.createElement('div');btn(p,'Répéter',()=>repeat(w,out));p.append(out);
  if(d.fr||d.syn.length||d.ant.length)btn(p,S.words[w]?'Ajouté au quiz':'Ajouter au quiz',()=>{S.words[w]=d;save();show(w)});
  btn(p,'Fermer',()=>{asked='';p.innerHTML=''});
 }
@@ -99,12 +99,9 @@ function read(){
  menu('Lire');const[title,text]=T[level];
  const s=box(`<h2>${title}</h2>Touche un mot pour le chercher.<br>`);
  btn(s,'← Textes',library);btn(s,'🔊 Tout écouter',()=>say(text));btn(s,'Arrêter',()=>window.speechSynthesis&&speechSynthesis.cancel());
- text.match(/[^.]+\./g).map(x=>x.trim()).forEach(line=>{
-  const p=document.createElement('p'),out=document.createElement('div');
-  line.split(' ').forEach(tok=>{const e=document.createElement('span');e.textContent=tok;e.style.cursor='pointer';e.tabIndex=0;e.onclick=()=>show(norm(tok));e.onkeydown=k=>{if(k.key==='Enter')e.onclick()};p.append(e,' ')});
-  btn(p,'🔊',()=>say(line)).ariaLabel='Écouter la phrase';btn(p,'🎤',()=>repeat(line,out)).ariaLabel='Répéter la phrase';
-  s.append(p,out);
- });
+ const p=document.createElement('p');p.style.lineHeight='2';
+ text.split(' ').forEach(tok=>{const e=document.createElement('span');e.textContent=tok;e.style.cursor='pointer';e.tabIndex=0;e.onclick=()=>show(norm(tok));e.onkeydown=k=>{if(k.key==='Enter')e.onclick()};p.append(e,' ')});
+ s.append(p);
 }
 function search(){
  menu('Chercher');const s=box('<h2>Chercher un mot</h2><input id="q" aria-label="Mot en anglais" placeholder="Un mot en anglais" autocapitalize="off">');
