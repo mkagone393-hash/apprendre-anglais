@@ -103,10 +103,57 @@ function menu(tab){
  asked='';$('top').innerHTML=$('info').innerHTML=$('main').innerHTML='';window.speechSynthesis&&speechSynthesis.cancel();scrollTo(0,0);
  [['House/3D/house_3d.png','Accueil',home],['Open%20book/3D/open_book_3d.png','Lire',library],['Magnifying%20glass%20tilted%20left/3D/magnifying_glass_tilted_left_3d.png','Chercher',search],['Brain/3D/brain_3d.png','Quiz',mine]].forEach(([i,n,f])=>{const b=btn($('top'),'',f,n===tab);b.innerHTML='<img alt="" width="30" height="30" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/'+i+'"><br><small>'+n+'</small>'});
 }
+const Q={
+"A day in my village":"Why does Awa wake up early?|The birds are noisy|The bus is leaving|She is hungry;What is her favourite subject?|English|Maths|History",
+"A visit to the market":"Who goes with the writer?|An aunt|A teacher|A brother;What is free?|A mango|A basket|A fish",
+"My best friend":"What does Ibrahim love?|Football|Reading|Cooking;How long was he sick?|Two weeks|Two days|Six years",
+"The small shop":"Where is the shop?|Near the bus station|Near a school|In a market;What helped him succeed?|Listening to customers|Complaining|Luck only",
+"A difficult journey":"What went wrong?|The bus broke down|She lost her money|The exam was cancelled;Who helped Mariam?|A farmer|Her uncle|A teacher",
+"Taking care of our health":"What reduces infection?|Washing hands|Sleeping late|Skipping meals;What should you do with serious symptoms?|See a health worker|Ignore them|Wait a year",
+"Learning in the digital age":"What should learners do?|Compare sources|Believe everything|Avoid phones;Which sessions work better?|Short and regular|Long and rare|Only at night",
+"The value of volunteering":"What do volunteers gain?|Skills|A salary|A diploma;What is a concern?|Replacing paid work|Too many classrooms|Too much money",
+"Cities under pressure":"What does rapid growth strain?|Housing and water|Only sport|Farm animals;Who should be consulted?|Residents|Tourists|Nobody",
+"The illusion of multitasking":"What is multitasking mostly?|Rapid switching|True parallel work|Resting;What does the author advise?|Using attention deliberately|Leaving modern life|Working longer",
+"Language and identity":"What do words carry?|Memories|Only grammar|Nothing;When does tragedy arise?|A mother tongue is called inferior|People learn two languages|Children go to school",
+"The weight of expectations":"What do curated images hide?|Doubt and setbacks|Money|Holidays;What should we separate?|Worth and performance|Parents and children|Work and school",
+"On certainty":"What does public debate reward?|Emphatic claims|Careful doubt|Silence;What is the aim?|Match confidence to evidence|Doubt everything|Never change",
+"The tyranny of efficiency":"Where is efficiency essential?|In a factory|In a friendship|On a walk;What is undervalued?|Things done for no purpose|Hard work|Machines",
+"Memory and storytelling":"What is recollection?|A reconstruction|A perfect archive|A lie;What does humility bring?|More charity to others|Total forgetting|Anger"};
+const G={A2:["Présent simple : avec he, she, it, le verbe prend un s.","She ___ to school.|walks|walk|walking","They ___ football.|play|plays|playing"],
+B1:["Prétérit : action terminée dans le passé (verbe + ed, ou forme irrégulière).","Yesterday he ___ a shop.|opened|opens|open","We ___ by train last week.|went|go|gone"],
+B2:["Present perfect : have/has + participe passé, pour un passé lié au présent.","The internet ___ our lives.|has changed|have changed|changing","I ___ here since 2020.|have lived|live|am living"],
+C1:["Inversion après un adverbe négatif en début de phrase.","Rarely ___ such a case.|have I seen|I have seen|I seen","Not only ___ late, he was rude.|was he|he was|he is"],
+C2:["Subjonctif et conditionnel inversé : style soutenu.","I insist that he ___ present.|be|is|was","___ I known, I would have stayed.|Had|Have|If"]};
+const X=[["Break the ice","briser la glace"],["Once in a blue moon","très rarement"],["A piece of cake","très facile"],["Under the weather","un peu malade"],["Better late than never","mieux vaut tard que jamais"],["Hit the books","se mettre à étudier"],["Keep an eye on","surveiller"]];
+const DAY=864e5;
+S.done=S.done||{};
+const today=new Date().toDateString();
+if(S.last!==today){S.streak=S.last===new Date(Date.now()-DAY).toDateString()?(S.streak||0)+1:1;S.last=today;save()}
+function ask(s,str,ok){
+ const[q,...c]=str.split('|'),d=document.createElement('div'),out=document.createElement('p');d.innerHTML='<p><b>'+esc(q)+'</b></p>';let done=false;
+ mix(c.slice()).forEach(x=>btn(d,x,()=>{if(done)return;done=true;const good=x===c[0];out.textContent=good?'✅ Bravo !':'❌ Réponse : '+c[0];ok&&ok(good)}));
+ d.append(out);s.append(d);
+}
+function questions(title){
+ const s=box('<h2>As-tu compris ?</h2>'),l=Q[title].split(';');let n=0,score=0;
+ l.forEach(q=>ask(s,q,good=>{n++;if(good)score++;if(n===l.length){S.done[title]=Math.max(score,S.done[title]||0);save();const p=document.createElement('p');p.textContent='Score : '+score+' sur '+l.length;s.append(p)}}));
+}
+function grammar(){
+ menu('Accueil');Object.keys(G).forEach(l=>btn($('main'),l,()=>{level=l;grammar()},l===level));
+ const[rule,...ex]=G[level],s=box('<h2>Grammaire '+level+'</h2>'+esc(rule));ex.forEach(q=>ask(s,q));
+}
+function dictation(){
+ menu('Accueil');const all=T[level].flatMap(t=>t[1].match(/[^.!?]+[.!?]/g)).filter(x=>x.trim().split(' ').length<10);
+ const line=mix(all)[0].trim(),s=box('<h2>Dictée '+level+'</h2>Écoute, puis écris la phrase.<br>'),out=document.createElement('p');
+ btn(s,'Écouter',()=>say(line),true);const i=document.createElement('input');i.ariaLabel='Ta phrase';s.append(i);
+ const clean=t=>t.trim().split(/\s+/).map(norm).join(' ');
+ btn(s,'Vérifier',()=>out.textContent=(clean(i.value)===clean(line)?'✅ Parfait ! ':'❌ Phrase exacte : ')+line);btn(s,'Autre phrase',dictation);s.append(out);
+}
 function home(){
- menu('Accueil');
- box(`<h2>Bonjour ${esc(S.name)}</h2>Tu as <b>${saved().length}</b> mot(s) dans ton quiz.`).className='hero';
- [['Lire un texte',library],['Chercher un mot',search],['Faire mon quiz',mine]].forEach(([n,f])=>btn($('main'),n,f).className='tile');
+ menu('Accueil');const n=Object.keys(S.done).length,total=Object.values(T).flat().length;
+ box(`<h2>Bonjour ${esc(S.name)}</h2>Jours d’affilée : <b>${S.streak}</b><br>Textes terminés : <b>${n} sur ${total}</b><br><progress max="${total}" value="${n}" style="width:100%"></progress><br>Mots dans le quiz : <b>${saved().length}</b>${n>=5?'<br>Badge : Grand lecteur':''}${S.streak>=7?'<br>Badge : Une semaine régulière':''}`).className='hero';
+ const x=X[Math.floor(Date.now()/DAY)%X.length];btn(box(`<h2>Expression du jour</h2><b>${x[0]}</b> : ${x[1]}<br>`),'Écouter',()=>say(x[0]));
+ [['Lire un texte',library],['Chercher un mot',search],['Faire mon quiz',mine],['Grammaire',grammar],['Dictée',dictation]].forEach(([n,f])=>btn($('main'),n,f).className='tile');
 }
 function library(){
  menu('Lire');box('<h2>Choisis un niveau</h2>');
@@ -119,7 +166,7 @@ function read(){
  btn(s,'← Textes',library);btn(s,'🔊 Tout écouter',()=>say(text));btn(s,'Arrêter',()=>window.speechSynthesis&&speechSynthesis.cancel());
  const p=document.createElement('p');p.style.lineHeight='2';
  text.split(' ').forEach(tok=>{const e=document.createElement('span');e.textContent=tok;e.style.cursor='pointer';e.tabIndex=0;e.onclick=()=>show(norm(tok));e.onkeydown=k=>{if(k.key==='Enter')e.onclick()};p.append(e,' ')});
- s.append(p);
+ s.append(p);questions(title);
 }
 function search(){
  menu('Chercher');const s=box('<h2>Chercher un mot</h2><input id="q" aria-label="Mot en anglais" placeholder="Un mot en anglais" autocapitalize="off">');
@@ -130,7 +177,7 @@ function mine(){
  menu('Quiz');const list=saved();
  if(!list.length){btn(box('Ton quiz est vide. Lis un texte ou cherche un mot, puis « Ajouter au quiz ».<br>'),'Lire un texte',library,true);return}
  const s=box('<h2>Mes mots</h2>');list.forEach(w=>btn(s,w,()=>show(w)));
- const a=box('');btn(a,'Commencer le quiz',()=>quiz(mix(list.slice()),0,0),true);
+ const a=box('');const due=list.filter(w=>(S.words[w].due||0)<=Date.now());a.append('À réviser aujourd’hui : '+due.length+' ');if(due.length)btn(a,'Réviser',()=>quiz(mix(due),0,0),true);btn(a,'Quiz sur tous les mots',()=>quiz(mix(list.slice()),0,0));
  btn(a,'Vider la liste',()=>{btn(a,'Confirmer : tout effacer',()=>{S.words={};save();mine()})});
 }
 function quiz(list,i,score){
@@ -144,7 +191,7 @@ function quiz(list,i,score){
  const wrong=mix([...new Set([...others,...spare])].filter(c=>c&&!good.includes(c))).slice(0,3);
  const s=box(`Question ${i+1} sur ${list.length}<h2>Trouve ${label} de « ${esc(w)} »</h2>`),out=document.createElement('p');
  let done=false;
- mix([ok,...wrong]).forEach(c=>btn(s,c,()=>{if(done)return;done=true;if(c===ok)score++;out.textContent=c===ok?'✅ Bravo !':'❌ La réponse était : '+ok;btn(s,'Suivant',()=>quiz(list,i+1,score),true)}));
+ mix([ok,...wrong]).forEach(c=>btn(s,c,()=>{if(done)return;done=true;if(c===ok)score++;d.n=c===ok?Math.min((d.n||0)+1,5):0;d.due=Date.now()+[0,1,3,7,14,30][d.n]*DAY;save();out.textContent=c===ok?'✅ Bravo !':'❌ La réponse était : '+ok;btn(s,'Suivant',()=>quiz(list,i+1,score),true)}));
  s.append(out);
 }
 const dark=()=>S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
