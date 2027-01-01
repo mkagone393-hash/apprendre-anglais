@@ -25,6 +25,16 @@ section p{margin:1rem 0 .3rem}
 .w{cursor:pointer;font-weight:700;background:linear-gradient(transparent 58%,var(--hi) 58%)}
 #info{position:sticky;bottom:.5rem;background:var(--card);border:2px solid var(--a);border-radius:1.2rem;padding:1rem}
 #info:empty{display:none}
+body{padding-bottom:7rem}
+h1{font-size:1.25rem;padding:.8rem 1rem;border-radius:.9rem;border-bottom-width:.25rem}
+h1::after{display:none}
+#top{position:fixed;left:0;right:0;bottom:0;z-index:2;flex-wrap:nowrap;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom))}
+#top button{flex:1;max-width:9rem;border:0;border-radius:.9rem;padding:.3rem;margin:0;font-size:1.3rem;line-height:1.3}
+#top small{display:block;font-size:.72rem}
+.tile{display:block;width:100%;margin:.7rem 0;padding:1.2rem;text-align:left;border-radius:1.1rem;font-size:1.1rem}
+.hero{background:#2b2f9e;color:#fff}
+.hero h2{color:#ffd95a}
+#info{position:fixed;left:.5rem;right:.5rem;bottom:5.2rem;max-width:37rem;margin:auto;max-height:55vh;overflow:auto;z-index:3;box-shadow:0 .5rem 2rem #0005}
 </style>
 </head>
 <body>
@@ -72,15 +82,23 @@ async function show(w){
  if(d.fr||d.syn.length||d.ant.length)btn(p,S.words[w]?'Ajouté au quiz':'Ajouter au quiz',()=>{S.words[w]=d;save();show(w)});
  btn(p,'Fermer',()=>{asked='';p.innerHTML=''});
 }
-function menu(){
- asked='';$('top').innerHTML=$('info').innerHTML=$('main').innerHTML='';
- Object.keys(T).forEach(l=>btn($('top'),l,()=>{level=l;read()},l===level));
- btn($('top'),'Mon quiz ('+saved().length+')',mine);
+function menu(tab){
+ asked='';$('top').innerHTML=$('info').innerHTML=$('main').innerHTML='';window.speechSynthesis&&speechSynthesis.cancel();scrollTo(0,0);
+ [['🏠','Accueil',home],['📖','Lire',library],['🔎','Chercher',search],['🧠','Quiz',mine]].forEach(([i,n,f])=>{const b=btn($('top'),'',f,n===tab);b.innerHTML=i+'<small>'+n+'</small>'});
+}
+function home(){
+ menu('Accueil');
+ box(`<h2>Bonjour ${esc(S.name)} 👋</h2>Tu as <b>${saved().length}</b> mot(s) dans ton quiz.`).className='hero';
+ [['📖 Lire un texte',library],['🔎 Chercher un mot',search],['🧠 Faire mon quiz',mine]].forEach(([n,f])=>btn($('main'),n,f).className='tile');
+}
+function library(){
+ menu('Lire');box('<h2>Choisis un texte</h2>');
+ Object.keys(T).forEach(l=>btn($('main'),l+' · '+T[l][0],()=>{level=l;read()}).className='tile');
 }
 function read(){
- menu();const[title,text]=T[level];
- const s=box(`<h2>${title}</h2>Bonjour ${esc(S.name)} ! Lis le texte et touche les mots à chercher.<br>`);
- btn(s,'Écouter tout le texte',()=>say(text));btn(s,'Arrêter',()=>window.speechSynthesis&&speechSynthesis.cancel());
+ menu('Lire');const[title,text]=T[level];
+ const s=box(`<h2>${title}</h2>Touche un mot pour le chercher.<br>`);
+ btn(s,'← Textes',library);btn(s,'🔊 Tout écouter',()=>say(text));btn(s,'Arrêter',()=>window.speechSynthesis&&speechSynthesis.cancel());
  text.match(/[^.]+\./g).map(x=>x.trim()).forEach(line=>{
   const p=document.createElement('p'),out=document.createElement('div');
   line.split(' ').forEach(tok=>{const e=document.createElement('span');e.textContent=tok;e.style.cursor='pointer';e.tabIndex=0;e.onclick=()=>show(norm(tok));e.onkeydown=k=>{if(k.key==='Enter')e.onclick()};p.append(e,' ')});
@@ -88,15 +106,20 @@ function read(){
   s.append(p,out);
  });
 }
+function search(){
+ menu('Chercher');const s=box('<h2>Chercher un mot</h2><input id="q" aria-label="Mot en anglais" placeholder="Un mot en anglais" autocapitalize="off">');
+ const go=()=>{const w=norm($('q').value);if(w)show(w)};
+ btn(s,'Chercher',go,true);$('q').onkeydown=e=>{if(e.key==='Enter')go()};
+}
 function mine(){
- menu();const list=saved();
- if(!list.length){box('Ton quiz est vide. Lis un texte, touche un mot, puis « Ajouter au quiz ».');return}
+ menu('Quiz');const list=saved();
+ if(!list.length){btn(box('Ton quiz est vide. Lis un texte ou cherche un mot, puis « Ajouter au quiz ».<br>'),'Lire un texte',library,true);return}
  const s=box('<h2>Mes mots</h2>');list.forEach(w=>btn(s,w,()=>show(w)));
  const a=box('');btn(a,'Commencer le quiz',()=>quiz(mix(list.slice()),0,0),true);
  btn(a,'Vider la liste',()=>{btn(a,'Confirmer : tout effacer',()=>{S.words={};save();mine()})});
 }
 function quiz(list,i,score){
- menu();
+ menu('Quiz');
  if(i>=list.length){btn(box(`<h2>Score : ${score} sur ${list.length}</h2>`),'Recommencer',()=>quiz(mix(list),0,0));return}
  const w=list[i],d=S.words[w];
  const types=[['fr','la traduction',d.fr?[d.fr]:[]],['syn','un synonyme',d.syn],['ant','un antonyme',d.ant]].filter(t=>t[2].length);
@@ -109,9 +132,9 @@ function quiz(list,i,score){
  mix([ok,...wrong]).forEach(c=>btn(s,c,()=>{if(done)return;done=true;if(c===ok)score++;out.textContent=c===ok?'✅ Bravo !':'❌ La réponse était : '+ok;btn(s,'Suivant',()=>quiz(list,i+1,score),true)}));
  s.append(out);
 }
-if(S.name)read();else{
+if(S.name)home();else{
  const s=box('<h2>Comment tu t’appelles ?</h2><input id="n" aria-label="Prénom" maxlength="30">');
- btn(s,'Commencer',()=>{S.name=$('n').value.trim();if(S.name){save();read()}});
+ btn(s,'Commencer',()=>{S.name=$('n').value.trim();if(S.name){save();home()}});
 }
 </script>
 </body>
