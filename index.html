@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apprendre l’anglais</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Nunito:wght@400;700&display=swap');
 :root{--bg:#f2f6ff;--card:#fff;--ink:#172047;--a:#3f46d1;--on:#fff;--hi:#ffd95a;--line:#dce3fa}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0e1230;--card:#1a2047;--ink:#edf0ff;--a:#a9b0ff;--on:#11153a;--hi:#75590a;--line:#333b73}
@@ -38,6 +39,20 @@ h1::after{display:none}
 #theme{position:absolute;top:1.25rem;right:1.4rem;z-index:1;width:2.8rem;height:2.8rem;padding:.3rem;margin:0;border-radius:50%}
 #theme img{width:100%;height:100%}
 h1{padding-right:4rem}
+
+
+:root{--bg:#eef1f8;--card:#fff;--ink:#0c1233;--a:#3038c9;--on:#fff;--line:#d5daee;--rim:#6d75ff;--glow:#6d75ff33}
+:root[data-theme=dark]{--bg:#070a1a;--card:#10152e;--ink:#eef1ff;--a:#a8b1ff;--on:#0a0d24;--line:#252d5c;--rim:#7ee7ff;--glow:#4cc9ff40}
+h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:900;letter-spacing:-.03em;overflow-wrap:break-word}
+h1{background:none;border:0;border-radius:0;color:var(--ink);font-size:clamp(2.6rem,13vw,4.6rem);line-height:.92;padding:1rem 3.6rem 1rem 0;margin:0}
+h2{font-size:clamp(1.8rem,8.5vw,3rem);line-height:1;color:var(--ink)}
+#theme{right:1rem;top:1rem}
+section,.tile,#info{border:1px solid var(--line);border-top-color:var(--rim);border-left-color:var(--rim);box-shadow:inset 1px 1px 0 var(--rim),-4px -4px 22px -6px var(--glow),0 14px 30px -18px #0007}
+section{border-radius:1.1rem;padding:1.4rem}
+.tile{font-size:1.5rem;font-family:Archivo,system-ui,sans-serif;font-weight:900;letter-spacing:-.02em;color:var(--ink);padding:1.4rem 1.2rem;border-radius:1.1rem}
+.hero{background:#0c1240;color:#eef1ff}
+.hero h2{color:#fff;font-size:clamp(2.4rem,12vw,4rem)}
+.hero b{font-size:1.5rem}
 </style>
 </head>
 <body>
