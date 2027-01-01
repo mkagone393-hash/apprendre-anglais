@@ -5,14 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apprendre l’anglais</title>
 <style>
-:root{--bg:#f3f7f6;--card:#fff;--ink:#13302e;--a:#0b6e69;--on:#fff;--hi:#ffe08a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f201f;--card:#183130;--ink:#e6f2f0;--a:#63c9bf;--on:#08201e;--hi:#6b5714}}
-body{margin:0 auto;max-width:36rem;padding:1rem;background:var(--bg);color:var(--ink);font:1.05rem/1.7 system-ui,sans-serif}
-button,input{font:inherit;border-radius:.5rem;border:1px solid var(--a);padding:.35rem .8rem;margin:.15rem;background:var(--card);color:var(--ink)}
-button.on{background:var(--a);color:var(--on)}
-section{background:var(--card);padding:1rem;border-radius:.8rem;margin:.8rem 0}
-.w{background:var(--hi);cursor:pointer;border-radius:.2rem}
-#info{position:sticky;bottom:0;background:var(--card);border-top:3px solid var(--a);padding:.6rem}
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Nunito:wght@400;700&display=swap');
+:root{--bg:#f2f6ff;--card:#fff;--ink:#172047;--a:#3f46d1;--on:#fff;--hi:#ffd95a;--line:#dce3fa}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1230;--card:#1a2047;--ink:#edf0ff;--a:#a9b0ff;--on:#11153a;--hi:#75590a;--line:#333b73}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:38rem;padding:1rem;background:var(--bg);color:var(--ink);font:1.08rem/1.75 Nunito,system-ui,sans-serif}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.2}
+h1{margin:0 0 .6rem;padding:2rem 1.3rem;font-size:2.1rem;color:#fff;background:#2b2f9e;border-radius:1.4rem 1.4rem 1.4rem .3rem;border-bottom:.5rem solid #ffd95a}
+h1::after{content:"Lis, écoute, répète.";display:block;margin-top:.4rem;font:1rem Nunito,system-ui,sans-serif;color:#ffd95a}
+h2{margin:0 0 .5rem;color:var(--a);font-size:1.4rem}
+#top{display:flex;flex-wrap:wrap;gap:.4rem;padding:.4rem 0}
+button,input{font:700 .95rem Nunito,system-ui,sans-serif;min-height:2.75rem;padding:.45rem 1.1rem;margin:.15rem;border:2px solid var(--line);border-radius:2rem;background:var(--card);color:var(--a);cursor:pointer}
+button:active{transform:scale(.96)}
+button.on{background:var(--a);border-color:var(--a);color:var(--on)}
+:focus-visible{outline:3px solid #f29d00;outline-offset:2px}
+input{width:100%;margin-bottom:.6rem;color:var(--ink);border-radius:.8rem}
+section{background:var(--card);padding:1.2rem;border:1px solid var(--line);border-radius:1.2rem;margin:1rem 0}
+section p{margin:1rem 0 .3rem}
+.w{cursor:pointer;font-weight:700;background:linear-gradient(transparent 58%,var(--hi) 58%)}
+#info{position:sticky;bottom:.5rem;background:var(--card);border:2px solid var(--a);border-radius:1.2rem;padding:1rem}
 #info:empty{display:none}
 </style>
 </head>
