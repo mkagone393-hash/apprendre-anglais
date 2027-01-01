@@ -7,7 +7,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Nunito:wght@400;700&display=swap');
 :root{--bg:#f2f6ff;--card:#fff;--ink:#172047;--a:#3f46d1;--on:#fff;--hi:#ffd95a;--line:#dce3fa}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1230;--card:#1a2047;--ink:#edf0ff;--a:#a9b0ff;--on:#11153a;--hi:#75590a;--line:#333b73}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1230;--card:#1a2047;--ink:#edf0ff;--a:#a9b0ff;--on:#11153a;--hi:#75590a;--line:#333b73}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:38rem;padding:1rem;background:var(--bg);color:var(--ink);font:1.08rem/1.75 Nunito,system-ui,sans-serif}
 h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.2}
@@ -35,6 +35,9 @@ h1::after{display:none}
 .hero{background:#2b2f9e;color:#fff}
 .hero h2{color:#ffd95a}
 #info{position:fixed;left:.5rem;right:.5rem;bottom:5.2rem;max-width:37rem;margin:auto;max-height:55vh;overflow:auto;z-index:3;box-shadow:0 .5rem 2rem #0005}
+#theme{position:absolute;top:1.25rem;right:1.4rem;z-index:1;width:2.8rem;height:2.8rem;padding:.3rem;margin:0;border-radius:50%}
+#theme img{width:100%;height:100%}
+h1{padding-right:4rem}
 </style>
 </head>
 <body>
@@ -144,6 +147,10 @@ function quiz(list,i,score){
  mix([ok,...wrong]).forEach(c=>btn(s,c,()=>{if(done)return;done=true;if(c===ok)score++;out.textContent=c===ok?'✅ Bravo !':'❌ La réponse était : '+ok;btn(s,'Suivant',()=>quiz(list,i+1,score),true)}));
  s.append(out);
 }
+const dark=()=>S.theme?S.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const tb=document.createElement('button');tb.id='theme';document.body.append(tb);
+function theme(){const d=dark();document.documentElement.dataset.theme=d?'dark':'light';tb.innerHTML='<img alt="" src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/'+(d?'Sun/3D/sun_3d.png':'Crescent%20moon/3D/crescent_moon_3d.png')+'">';tb.ariaLabel=d?'Passer au mode clair':'Passer au mode sombre'}
+tb.onclick=()=>{S.theme=dark()?'light':'dark';save();theme()};theme();
 if(S.name)home();else{
  const s=box('<h2>Comment tu t’appelles ?</h2><input id="n" aria-label="Prénom" maxlength="30">');
  btn(s,'Commencer',()=>{S.name=$('n').value.trim();if(S.name){save();home()}});
