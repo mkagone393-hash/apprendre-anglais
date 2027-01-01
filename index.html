@@ -33,102 +33,85 @@ section p{margin:1rem 0 .3rem}
 <main id="main"></main>
 <div id="info" aria-live="polite"></div>
 <script>
-// Texte | mot=traduction;synonyme;contraire
-const T={
-A2:[
-["My day","I wake up early. I eat a quick breakfast. Then I walk to school.","early=tôt;soon;late|quick=rapide;fast;slow|walk=marcher;stroll;run"],
-["The market","The market is busy today. My mother buys fresh fruit. The prices are cheap.","busy=animé;crowded;quiet|buys=achète;purchases;sells|cheap=bon marché;inexpensive;expensive"],
-["My friend","My friend is very kind. He is always happy. We often play football.","kind=gentil;nice;mean|happy=heureux;glad;sad|often=souvent;frequently;rarely"],
-["The weather","It is cold this morning. The sky is dark. I need a warm coat.","cold=froid;chilly;hot|dark=sombre;gloomy;bright|need=avoir besoin de;require;—"],
-["At home","Our house is small but clean. I help my father. We cook dinner together.","small=petit;little;big|clean=propre;tidy;dirty|together=ensemble;jointly;alone"]],
-B1:[
-["A new job","Sarah was nervous on her first day. Her colleagues were helpful. She soon felt confident.","nervous=inquiet;anxious;calm|helpful=serviable;supportive;unhelpful|confident=sûr de soi;self-assured;unsure"],
-["Healthy habits","Regular exercise can improve your mood. You should avoid too much sugar. Sleep is also essential.","improve=améliorer;enhance;worsen|avoid=éviter;shun;seek|essential=indispensable;vital;unnecessary"],
-["Travelling","We decided to travel by train. The journey was long but pleasant. We arrived safely.","decided=avons décidé;chose;hesitated|journey=trajet;trip;—|pleasant=agréable;enjoyable;unpleasant"],
-["The phone","Smartphones are useful tools. However, they can waste our time. We must use them wisely.","useful=utile;handy;useless|waste=gaspiller;squander;save|wisely=avec sagesse;sensibly;foolishly"],
-["Saving money","Amadou wants to buy a computer. He saves a little each month. It requires patience.","saves=économise;puts aside;spends|requires=demande;needs;—|patience=patience;endurance;impatience"]],
-B2:[
-["Remote work","Working from home offers considerable flexibility. Nevertheless, some people feel isolated. Clear boundaries are crucial.","considerable=considérable;substantial;slight|isolated=isolé;lonely;connected|crucial=crucial;vital;trivial"],
-["The environment","Pollution poses a serious threat. Governments must tackle it urgently. Citizens can also contribute.","threat=menace;danger;safeguard|tackle=s’attaquer à;address;ignore|contribute=contribuer;participate;withhold"],
-["Failure","Failure is often a valuable lesson. Successful people persevere despite setbacks. They rarely give up.","valuable=précieux;precious;worthless|persevere=persévérer;persist;quit|setbacks=revers;difficulties;breakthroughs"],
-["News online","Not every story online is reliable. Readers should verify the source. Misleading headlines spread quickly.","reliable=fiable;trustworthy;unreliable|verify=vérifier;check;—|misleading=trompeur;deceptive;accurate"],
-["Education","Education broadens our horizons. It enables people to achieve ambitious goals. Access remains unequal.","broadens=élargit;widens;narrows|achieve=atteindre;accomplish;fail|unequal=inégal;uneven;equal"]]};
+const T={A2:["A day in my village","My name is Awa and I live in a small village. Every morning, I wake up early because the birds are very noisy. First, I help my mother in the kitchen. We prepare a simple breakfast for the whole family. Then my little brother and I walk to school. The road is long, but we never feel bored. We talk, laugh and sometimes run. At school, my favourite subject is English. Our teacher is patient and kind. She gives us new words every week. In the afternoon, I return home and rest for a while. After that, I fetch water with my friends. It is hard work, but we help each other. In the evening, my grandfather tells us old stories. Some are funny and some are sad. Before I sleep, I read my lesson again. I am tired, but I feel happy."],
+B1:["The small shop","When Moussa finished school, he could not find a job. He felt worried, but he refused to give up. His uncle suggested that he should open a small shop near the bus station. At first, Moussa was not confident. He had little money and no experience. However, he decided to try. He borrowed a modest amount and bought soap, sugar and phone cards. The first month was difficult because few people noticed the shop. Instead of complaining, Moussa asked travellers what they needed. Many of them wanted cold drinks and quick meals. He gradually added these products and improved his service. He was always polite and honest with his customers. Soon, people began to recommend his shop to others. Today, he employs two young people from his neighbourhood. He says that success rarely arrives suddenly. It usually grows from patience, effort and the courage to learn from mistakes."],
+B2:["Learning in the digital age","The internet has transformed the way people learn. A student with a simple phone can now access lessons that were once available only to a privileged few. This development offers remarkable opportunities, yet it also raises serious challenges. Information is abundant, but not all of it is accurate. Some websites present opinions as if they were established facts. Learners must therefore question what they read and compare several sources. Concentration is another concern. Constant notifications interrupt our thoughts and make deep study difficult. Nevertheless, rejecting technology would be a mistake. Used wisely, it can encourage curiosity and independence. The key is to set clear goals before going online. Short, regular sessions are often more effective than long, occasional ones. It is equally important to practise what we learn through conversation and writing. Ultimately, a device can provide knowledge, but only sustained effort can turn that knowledge into genuine skill."]};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const norm=s=>s.toLowerCase().replace(/[^a-z']/g,'');
-let S={name:'',words:{}},level='A2';
+const norm=s=>s.toLowerCase().replace(/[^a-z'-]/g,'');
+const mix=a=>a.sort(()=>Math.random()-.5);
+let S={name:'',words:{}},level='A2',asked='';
 try{S=JSON.parse(localStorage.getItem('anglais'))||S}catch(e){}
 const save=()=>{try{localStorage.setItem('anglais',JSON.stringify(S))}catch(e){}};
-const D={};
-Object.values(T).flat().forEach(t=>t[2].split('|').forEach(x=>{const[w,v]=x.split('=');D[w]=v.split(';')}));
-
-function say(text){
- if(!window.speechSynthesis)return alert('Audio non disponible sur ce navigateur.');
- speechSynthesis.cancel();
- const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);
-}
+const saved=()=>Object.keys(S.words).filter(w=>typeof S.words[w]==='object');
+function btn(p,label,fn,on){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on)b.className='on';p.append(b);return b}
+function box(html){const s=document.createElement('section');s.innerHTML=html;$('main').append(s);return s}
+function say(t){if(!window.speechSynthesis)return alert('Audio non disponible.');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}
 function repeat(text,out){
  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!R){out.textContent='Micro non pris en charge. Essaie avec un autre navigateur.';return}
- const r=new R();r.lang='en-US';out.textContent='Parle maintenant…';
- let got=false;
+ if(!R){out.textContent='Micro non pris en charge sur ce navigateur.';return}
+ const r=new R();let got=false;r.lang='en-US';out.textContent='Parle maintenant…';
  r.onresult=e=>{got=true;const said=e.results[0][0].transcript,have=said.split(/\s+/).map(norm);
-  out.innerHTML=text.split(' ').map(w=>{const i=have.indexOf(norm(w));if(i<0)return'❌ '+esc(w);have.splice(i,1);return'✅ '+esc(w)}).join(' ')+'<br><small>Entendu : '+esc(said)+'</small>'};
- r.onerror=()=>{got=true;out.textContent='Je n’ai pas pu t’écouter. Autorise le micro et réessaie.'};
+  out.innerHTML=text.split(' ').map(w=>{const i=have.indexOf(norm(w));if(i<0)return'❌ '+esc(w);have.splice(i,1);return'✅ '+esc(w)}).join(' ')};
+ r.onerror=()=>{got=true;out.textContent='Autorise le micro et réessaie.'};
  r.onend=()=>{if(!got)out.textContent='Rien entendu. Réessaie.'};
  r.start();
 }
-function show(w){
- const[fr,syn,ant]=D[w];
- $('info').innerHTML=`<b>${w}</b> : ${fr}<br>Synonyme : ${syn}<br>Contraire : ${ant}<br>`;
- btn($('info'),'Écouter',()=>say(w));
- btn($('info'),S.words[w]?'Enregistré':'Enregistrer',()=>{S.words[w]=1;save();show(w)});
- btn($('info'),'Fermer',()=>$('info').innerHTML='');
+const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);
+async function show(w){
+ asked=w;const p=$('info');p.textContent='Je cherche « '+w+' »…';
+ let d=typeof S.words[w]==='object'?S.words[w]:null;
+ if(!d){
+  const[dic,tr]=await Promise.all([get('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w)),get('https://api.mymemory.translated.net/get?langpair=en|fr&q='+encodeURIComponent(w))]);
+  if(asked!==w)return;
+  const m=(Array.isArray(dic)?dic:[]).flatMap(e=>e.meanings);
+  const pick=k=>[...new Set(m.flatMap(x=>[...(x[k]||[]),...x.definitions.flatMap(y=>y[k]||[])]))].slice(0,4);
+  d={fr:tr&&tr.responseStatus==200?tr.responseData.translatedText:'',syn:pick('synonyms'),ant:pick('antonyms'),def:m[0]?m[0].definitions[0].definition:''};
+ }
+ p.innerHTML=`<b>${esc(w)}</b> : ${esc(d.fr||'traduction indisponible')}<br>Synonymes : ${esc(d.syn.join(', ')||'aucun trouvé')}<br>Antonymes : ${esc(d.ant.join(', ')||'aucun trouvé')}<br><small>${esc(d.def)}</small><br>`;
+ btn(p,'Écouter',()=>say(w));
+ if(d.fr||d.syn.length||d.ant.length)btn(p,S.words[w]?'Ajouté au quiz':'Ajouter au quiz',()=>{S.words[w]=d;save();show(w)});
+ btn(p,'Fermer',()=>{asked='';p.innerHTML=''});
 }
-function btn(p,label,fn,on){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(on)b.className='on';p.append(b);return b}
-function box(html){const s=document.createElement('section');s.innerHTML=html;$('main').append(s);return s}
-
 function menu(){
- $('top').innerHTML='';$('info').innerHTML='';
- ['A2','B1','B2'].forEach(l=>btn($('top'),l,()=>{level=l;texts()},l===level));
- btn($('top'),'Mes mots',mine);
- $('main').innerHTML='';
+ asked='';$('top').innerHTML=$('info').innerHTML=$('main').innerHTML='';
+ Object.keys(T).forEach(l=>btn($('top'),l,()=>{level=l;read()},l===level));
+ btn($('top'),'Mon quiz ('+saved().length+')',mine);
 }
-function texts(){
- menu();
- box(`Bonjour ${esc(S.name)} ! Touche un mot surligné pour le comprendre.`);
- T[level].forEach(([title,text])=>{
-  const s=box(`<h2>${title}</h2>`);
-  text.match(/[^.]+\./g).map(x=>x.trim()).forEach(line=>{
-   const p=document.createElement('p');
-   line.split(' ').forEach(tok=>{
-    const e=document.createElement('span'),w=norm(tok);
-    e.textContent=tok;
-    if(D[w]){e.className='w';e.tabIndex=0;e.onclick=()=>show(w);e.onkeydown=k=>{if(k.key==='Enter')show(w)}}
-    p.append(e,' ');
-   });
-   const out=document.createElement('div');
-   s.append(p);btn(s,'Écouter',()=>say(line));btn(s,'Répéter',()=>repeat(line,out));s.append(out);
-  });
+function read(){
+ menu();const[title,text]=T[level];
+ const s=box(`<h2>${title}</h2>Bonjour ${esc(S.name)} ! Lis le texte et touche les mots à chercher.<br>`);
+ btn(s,'Écouter tout le texte',()=>say(text));btn(s,'Arrêter',()=>window.speechSynthesis&&speechSynthesis.cancel());
+ text.match(/[^.]+\./g).map(x=>x.trim()).forEach(line=>{
+  const p=document.createElement('p'),out=document.createElement('div');
+  line.split(' ').forEach(tok=>{const e=document.createElement('span');e.textContent=tok;e.style.cursor='pointer';e.tabIndex=0;e.onclick=()=>show(norm(tok));e.onkeydown=k=>{if(k.key==='Enter')e.onclick()};p.append(e,' ')});
+  btn(p,'🔊',()=>say(line)).ariaLabel='Écouter la phrase';btn(p,'🎤',()=>repeat(line,out)).ariaLabel='Répéter la phrase';
+  s.append(p,out);
  });
 }
 function mine(){
- menu();
- const list=Object.keys(S.words).filter(w=>D[w]);
- if(!list.length){box('Aucun mot pour l’instant. Ouvre un texte, touche un mot surligné, puis « Enregistrer ».');return}
- const s=box('<h2>Mes mots</h2>');
- list.forEach(w=>btn(s,w,()=>show(w)));
- if(list.length>1)btn(box('Teste ta mémoire. '),'Commencer le quiz',()=>quiz(list));
+ menu();const list=saved();
+ if(!list.length){box('Ton quiz est vide. Lis un texte, touche un mot, puis « Ajouter au quiz ».');return}
+ const s=box('<h2>Mes mots</h2>');list.forEach(w=>btn(s,w,()=>show(w)));
+ const a=box('');btn(a,'Commencer le quiz',()=>quiz(mix(list.slice()),0,0),true);
+ btn(a,'Vider la liste',()=>{btn(a,'Confirmer : tout effacer',()=>{S.words={};save();mine()})});
 }
-function quiz(list){
+function quiz(list,i,score){
  menu();
- const w=list[Math.random()*list.length|0],s=box(`Que veut dire <b>${w}</b> ?<br>`),out=document.createElement('p');
- const others=[...new Set(Object.values(D).map(v=>v[0]))].filter(f=>f!==D[w][0]).sort(()=>Math.random()-.5).slice(0,2);
- [D[w][0],...others].sort(()=>Math.random()-.5).forEach(c=>btn(s,c,()=>out.textContent=c===D[w][0]?'✅ Bravo !':'❌ Essaie encore.'));
- s.append(out);btn(s,'Question suivante',()=>quiz(list));
+ if(i>=list.length){btn(box(`<h2>Score : ${score} sur ${list.length}</h2>`),'Recommencer',()=>quiz(mix(list),0,0));return}
+ const w=list[i],d=S.words[w];
+ const types=[['fr','la traduction',d.fr?[d.fr]:[]],['syn','un synonyme',d.syn],['ant','un antonyme',d.ant]].filter(t=>t[2].length);
+ const[k,label,good]=mix(types)[0],ok=good[0];
+ const spare={fr:['maison','rapide','jamais','courage'],syn:['table','yellow','river','seven'],ant:['chair','green','cloud','ten']}[k];
+ const others=saved().filter(x=>x!==w).flatMap(x=>k==='fr'?[S.words[x].fr]:S.words[x][k]);
+ const wrong=mix([...new Set([...others,...spare])].filter(c=>c&&!good.includes(c))).slice(0,3);
+ const s=box(`Question ${i+1} sur ${list.length}<h2>Trouve ${label} de « ${esc(w)} »</h2>`),out=document.createElement('p');
+ let done=false;
+ mix([ok,...wrong]).forEach(c=>btn(s,c,()=>{if(done)return;done=true;if(c===ok)score++;out.textContent=c===ok?'✅ Bravo !':'❌ La réponse était : '+ok;btn(s,'Suivant',()=>quiz(list,i+1,score),true)}));
+ s.append(out);
 }
-if(S.name)texts();else{
+if(S.name)read();else{
  const s=box('<h2>Comment tu t’appelles ?</h2><input id="n" aria-label="Prénom" maxlength="30">');
- btn(s,'Commencer',()=>{S.name=$('n').value.trim();if(S.name){save();texts()}});
+ btn(s,'Commencer',()=>{S.name=$('n').value.trim();if(S.name){save();read()}});
 }
 </script>
 </body>
