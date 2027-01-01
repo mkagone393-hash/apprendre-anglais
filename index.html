@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Apprendre l’anglais</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0c1240">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Nunito:wght@400;700&display=swap');
@@ -248,6 +251,7 @@ pb.onclick=()=>{const p=$('info');asked='';p.innerHTML='<b>Choisis ta couleur</b
  [['Indigo',''],['Vert','#0f9d6b'],['Orange','#f26a1b'],['Rose','#e0408a'],['Violet','#8b4dff'],['Rouge','#e03c3c']].forEach(([n,c])=>{const b=btn(p,n,()=>pick(c));b.style.borderBottom='.35rem solid '+(c||'#6d75ff')});
  const l=document.createElement('label');l.textContent=' Autre couleur ';const i=document.createElement('input');i.type='color';i.value=S.color||'#6d75ff';i.style.cssText='width:4rem;height:2.8rem;padding:.2rem;vertical-align:middle';i.oninput=()=>pick(i.value);l.append(i);p.append(l);btn(p,'Fermer',()=>p.innerHTML='')};
 paint(S.color);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(S.name)home();else{
  const s=box('<h2>Comment tu t’appelles ?</h2><input id="n" aria-label="Prénom" maxlength="30">');
  btn(s,'Commencer',()=>{S.name=$('n').value.trim();if(S.name){save();home()}});
